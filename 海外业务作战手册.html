@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>海外业务作战手册 - Leads to Cash</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+    .fade-in { animation: fadeIn 0.3s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .check-animation:checked + span { text-decoration: line-through; opacity: 0.5; }
+    .module-card { transition: all 0.2s ease; }
+    .module-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+    .ai-badge { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .toolkit-card { border-left: 3px solid #3b82f6; }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    // ============ 作战手册数据 ============
+    const modules = [
+      {
+        id: "brand",
+        title: "品牌建设",
+        subtitle: "Brand Building",
+        icon: "fa-bullhorn",
+        color: "blue",
+        description: "在目标客户心中建立专业可信的形象，让新加坡/马来西亚的影院决策者知道你、记得你、愿意听你说话。",
+        objectives: ["LinkedIn成为影院行业意见领袖", "建立可复用的内容资产库", "积累10+个行业案例和故事"],
+        actions: [
+          { title: "优化LinkedIn Profile", priority: "P0", steps: [
+            "重写Headline：Helping [industry] in [region] achieve [outcome] | [social proof]",
+            "重写About Section：一个具体客户结果故事+地理范围+软CTA",
+            "上传One-Pager PDF到Featured板块",
+            "上传客户案例到Featured板块",
+            "设置LinkedIn背景图为品牌视觉"
+          ], aiTools: "Claude写Profile文案 | Perplexity搜行业数据做素材 | Canva设计背景图", outputs: "完整LinkedIn Profile | 品牌视觉素材" },
+          { title: "建立内容资产库", priority: "P0", steps: [
+            "撰写12篇行业洞察文章（英文）",
+            "撰写8个客户成功故事（匿名化）",
+            "撰写6篇个人经验分享",
+            "制作2份行业白皮书/报告",
+            "录制3分钟产品演示视频（带字幕）"
+          ], aiTools: "Claude批量生成文章 | Perplexity收集行业数据 | 剪映自动加字幕 | Gamma做白皮书", outputs: "24篇LinkedIn内容 | 2份白皮书 | 1个演示视频" },
+          { title: "建立行业影响力", priority: "P1", steps: [
+            "加入3-5个影院行业LinkedIn群组",
+            "每周在群组分享1篇有价值的评论或文章",
+            "联系2-3个行业KOL进行内容合作或互推",
+            "申请在行业播客或线上活动分享",
+            "建立个人Newsletter（月度行业简报）"
+          ], aiTools: "Claude写Newsletter | Perplexity追踪行业新闻 | Notion管理内容日历", outputs: "群组参与度 | KOL关系 | Newsletter订阅者" }
+        ],
+        checklists: [
+          "LinkedIn Headline符合公式",
+          "About Section包含具体数字",
+          "Featured板块有3个以上素材",
+          "内容日历规划至少8周",
+          "行业白皮书完成至少1份",
+          "演示视频录制并加字幕"
+        ]
+      },
+      {
+        id: "acquisition",
+        title: "获客",
+        subtitle: "Lead Generation",
+        icon: "fa-funnel-dollar",
+        color: "emerald",
+        description: "让正确的30个人知道你，10个人信任你，3-5个人愿意见你。低成本、高精准地获取销售线索。",
+        objectives: ["每月产生3-5个合格线索", "建立50+个目标客户连接", "老客户推荐贡献20%线索"],
+        actions: [
+          { title: "LinkedIn社交销售", priority: "P0", steps: [
+            "每天添加5个目标客户（带个性化Note）",
+            "每天在3个目标客户帖子下留价值评论",
+            "每天给1个近期互动者发非销售私信",
+            "每周发布2篇高质量帖子",
+            "每月进行一次LinkedIn Live或视频分享"
+          ], aiTools: "Claude写个性化Note | Claude生成帖子文案 | Apollo.io找联系人", outputs: "100+连接 | 8篇帖子/月 | 10+对话" },
+          { title: "Cold Email规模化", priority: "P0", steps: [
+            "制作5个版本的Cold Email模板",
+            "制作3封Follow-up序列邮件（Day3/Day7/Day14）",
+            "建立50+个精准目标客户邮箱列表",
+            "每周发送20-30封个性化Cold Email",
+            "A/B测试主题行和开场白，优化打开率"
+          ], aiTools: "Claude写邮件模板 | Hunter.io/Apollo.io找邮箱 | 邮件追踪工具分析数据", outputs: "5版邮件模板 | 50+邮箱列表 | 20%+打开率目标" },
+          { title: "Cold Call", priority: "P1", steps: [
+            "撰写完整Cold Call脚本（开场15秒+发现需求+异议处理+预约）",
+            "准备7个常见异议的回应话术",
+            "每周拨打10-15个Cold Call",
+            "录制并回听自己的通话，优化话术",
+            "建立通话记录表，跟踪每次通话结果"
+          ], aiTools: "Claude写脚本和话术 | 通话录音转文字（飞书妙记）分析改进点", outputs: "完整脚本 | 7个异议回应 | 通话记录" },
+          { title: "老客户转介绍", priority: "P0", steps: [
+            "制作推荐人工具包（转发文案+One-Pager+推荐码）",
+            "给关系最好的5个客户发送转介绍请求",
+            "设定明确的推荐奖励政策（3-6个月免费服务或折扣）",
+            "每季度向所有老客户发起一次转介绍提醒",
+            "为成功推荐的客户制作感谢视频或卡片"
+          ], aiTools: "Claude写推荐请求文案 | Canva设计推荐卡片", outputs: "推荐工具包 | 5个种子推荐人 | 推荐奖励政策" },
+          { title: "行业展会", priority: "P1", steps: [
+            "筛选年度重点展会（CineAsia等）",
+            "展前2周：LinkedIn触达参会决策者",
+            "准备展会物料（名片+One-Pager+演示视频）",
+            "展会中：每天5-8个深度对话，不求多",
+            "展后48小时：LinkedIn连接+跟进邮件"
+          ], aiTools: "Perplexity搜展会信息 | Claude写跟进邮件 | LinkedIn搜索参会者", outputs: "展会计划 | 20+名片 | 5+后续会议" }
+        ],
+        checklists: [
+          "LinkedIn每日30分钟routine完成",
+          "Cold Email模板5版完成",
+          "Follow-up序列3封完成",
+          "Cold Call脚本+7个异议回应完成",
+          "老客户转介绍请求发出",
+          "展会计划制定（如有）"
+        ]
+      },
+      {
+        id: "conversion",
+        title: "销售转化",
+        subtitle: "Sales Conversion",
+        icon: "fa-handshake",
+        color: "violet",
+        description: "把线索变成商机，把商机变成Proposal。关键是建立信任、展示价值、处理异议。",
+        objectives: ["Discovery Call转化率>30%", "Demo后进入Proposal比例>50%", "Proposal到签约转化率>40%"],
+        actions: [
+          { title: "Discovery Call", priority: "P0", steps: [
+            "准备15个发现需求问题（按开场/痛点/影响/下一步分类）",
+            "制作Discovery Call笔记模板",
+            "每次通话后24小时内发送Summary邮件",
+            "每次通话后更新客户画像卡",
+            "练习开场15秒话术（录音回听优化）"
+          ], aiTools: "Claude写问题清单 | 飞书妙记录音转文字自动总结 | Claude写Summary邮件", outputs: "15个问题库 | 笔记模板 | Summary邮件模板" },
+          { title: "Demo演示", priority: "P0", steps: [
+            "制作10-12页产品演示PPT（痛点→方案→产品→案例→下一步）",
+            "录制3分钟产品演示视频（备用）",
+            "准备针对不同场景的Demo版本（新影院/换系统/多店连锁）",
+            "制作Demo后的跟进材料包（One-Pager+案例+FAQ）",
+            "每次Demo后发送定制化Thank You邮件"
+          ], aiTools: "Gamma.app做PPT | Loom录制视频 | Claude写Thank You邮件 | Canva设计FAQ", outputs: "12页PPT | 3分钟视频 | 3个Demo版本 | FAQ文档" },
+          { title: "Proposal制作", priority: "P0", steps: [
+            "制作标准化Proposal模板（公司介绍+痛点分析+解决方案+投资回报率+实施计划+定价+条款）",
+            "制作ROI计算器（让客户自己算回报）",
+            "准备3种定价方案（基础/标准/高级）",
+            "制作竞品对比页（不贬低，只展示差异）",
+            "每份Proposal根据客户情况定制化"
+          ], aiTools: "Claude写Proposal内容 | Excel做ROI计算器 | Canva设计Proposal视觉", outputs: "Proposal模板 | ROI计算器 | 3档定价表 | 竞品对比页" },
+          { title: "销售工具包", priority: "P0", steps: [
+            "One-Pager（1页PDF，你是谁+做什么+凭什么）",
+            "产品功能对比表（你vs竞品）",
+            "客户案例集（3-5个，含量化结果）",
+            "行业洞察报告（2页，展示专业性）",
+            "价格表（简化版，给客户看的）",
+            "常见问题FAQ（中英文）",
+            "公司介绍PPT（10页，通用版）"
+          ], aiTools: "Claude写所有文案 | Canva做设计 | Perplexity做竞品调研", outputs: "7个核心销售工具" },
+          { title: "异议处理", priority: "P1", steps: [
+            "列出客户所有可能的异议（价格/时机/已有系统/需问老板/功能不足）",
+            "为每个异议撰写2-3句回应话术",
+            "准备案例对抗异议（如：说贵的，给ROI案例）",
+            "模拟练习：找同事/朋友做角色扮演",
+            "建立异议处理知识库，持续更新"
+          ], aiTools: "Claude写异议回应 | Claude模拟客户对话练习", outputs: "异议清单+回应 | 对抗案例 | 知识库" }
+        ],
+        checklists: [
+          "Discovery Call问题库15个完成",
+          "Summary邮件模板完成",
+          "12页Demo PPT完成",
+          "3分钟演示视频完成",
+          "Proposal模板完成",
+          "ROI计算器完成",
+          "销售工具包7件套完成",
+          "异议回应话术完成"
+        ]
+      },
+      {
+        id: "closing",
+        title: "签约",
+        subtitle: "Deal Closing",
+        icon: "fa-file-signature",
+        color: "amber",
+        description: "把Proposal变成签章合同。谈判技巧、定价策略、法务合规缺一不可。",
+        objectives: ["Proposal到签约转化率>40%", "平均谈判周期<30天", "合同条款保护公司利益"],
+        actions: [
+          { title: "谈判策略", priority: "P0", steps: [
+            "明确谈判底线：最低价格、最长账期、最大折扣",
+            "准备谈判让步清单（什么可以让、什么不能让）",
+            "制作谈判话术（应对要折扣、要功能、要账期）",
+            "设定谈判节奏：不超过3轮，每轮有明确目标",
+            "每次谈判后发送会议纪要和下一步"
+          ], aiTools: "Claude模拟谈判场景 | Claude写谈判话术 | Claude写会议纪要", outputs: "底线清单 | 让步清单 | 谈判话术" },
+          { title: "定价策略", priority: "P0", steps: [
+            "制定3档定价（基础/标准/高级），按屏幕数或分店数计价",
+            "制定种子客户折扣政策（首年7折，换案例授权）",
+            "制定年度付款优惠（付全年送2个月）",
+            "制定增购定价（加分店、加模块、加API）",
+            "制作定价说明文档（给客户看的简化版）"
+          ], aiTools: "Claude分析竞品定价 | Excel建模计算利润 | Canva做定价页", outputs: "3档定价 | 种子政策 | 定价页" },
+          { title: "合同准备", priority: "P0", steps: [
+            "制作海外版合同模板（基于国内合同调整）",
+            "增加数据合规条款（新加坡PDPA/马来西亚PDPA）",
+            "明确SLA承诺（响应时间、可用性）",
+            "明确付款方式（SGD/MYR、账期、汇率处理）",
+            "找当地律师审核关键条款",
+            "制作合同条款FAQ（给客户解释用）"
+          ], aiTools: "Claude审查合同条款 | DeepL翻译法律术语 | 律师最终审核", outputs: "海外合同模板 | 条款FAQ" },
+          { title: "签约流程", priority: "P1", steps: [
+            "制作签约检查清单（合同+发票+付款方式确认）",
+            "准备电子签约流程（DocuSign/本地等效工具）",
+            "准备首笔付款催款话术和流程",
+            "签约后发送Welcome Kit给客户",
+            "内部通知所有相关团队（产品/实施/客服）"
+          ], aiTools: "Claude写Welcome Kit | Claude写催款邮件", outputs: "签约清单 | Welcome Kit | 内部通知模板" }
+        ],
+        checklists: [
+          "谈判底线和让步清单明确",
+          "3档定价+种子政策确定",
+          "合同模板法务审核通过",
+          "电子签约工具准备好",
+          "Welcome Kit制作完成"
+        ]
+      },
+      {
+        id: "delivery",
+        title: "交付",
+        subtitle: "Delivery",
+        icon: "fa-rocket",
+        color: "cyan",
+        description: "把签约变成上线，让客户快速看到价值。远程为主，标准为先。",
+        objectives: ["标准项目4-6周上线", "客户满意度>90%", "零重大事故上线"],
+        actions: [
+          { title: "交付SOP", priority: "P0", steps: [
+            "制定7阶段交付流程（Kickoff→需求确认→配置→测试→培训→上线→验收）",
+            "制作《客户自助配置指南》（中英文）",
+            "制作数据迁移模板和检查清单",
+            "制作UAT（用户验收测试）测试用例",
+            "制作上线Go-Live检查清单",
+            "制作交付项目周报模板"
+          ], aiTools: "Claude写SOP文档 | Claude翻译中英文 | Notion管理项目看板", outputs: "7阶段SOP | 配置指南 | 测试用例 | 周报模板" },
+          { title: "远程实施", priority: "P0", steps: [
+            "建立远程协作环境（Zoom/腾讯会议+屏幕共享）",
+            "准备远程培训材料（视频+文档+FAQ）",
+            "建立每日15分钟站会机制（和客户）",
+            "准备常见技术问题排查手册",
+            "设定里程碑验收节点（每阶段结束客户签字）"
+          ], aiTools: "Loom录制培训视频 | 飞书妙记会议转文字 | Claude写排查手册", outputs: "培训视频 | 站会机制 | 排查手册" },
+          { title: "上线支持", priority: "P1", steps: [
+            "制定上线周7x24支持值班表",
+            "准备上线应急预案（回退方案+紧急联系人）",
+            "上线当天实时群支持（微信/飞书群）",
+            "上线后第一周每日健康检查",
+            "收集客户反馈，制作Case Study素材"
+          ], aiTools: "Claude写应急预案 | 飞书群机器人自动提醒", outputs: "值班表 | 应急预案 | 客户反馈" }
+        ],
+        checklists: [
+          "7阶段SOP文档完成",
+          "客户自助配置指南完成",
+          "培训视频录制完成",
+          "应急预案制定完成",
+          "上线Go-Live清单完成"
+        ]
+      },
+      {
+        id: "support",
+        title: "客服与增购",
+        subtitle: "Customer Success",
+        icon: "fa-headset",
+        color: "rose",
+        description: "让客户留下来、用得好、愿意买更多。客服是最好的销售。",
+        objectives: ["客户续约率>95%", "年度增购收入占客户收入20%", "客户成为推荐人"],
+        actions: [
+          { title: "客服体系", priority: "P0", steps: [
+            "制定P1/P2/P3分级响应SLA",
+            "制作10个标准工单回复模板（中英文）",
+            "建立海外工单标注规则（[OS]前缀+专属标签）",
+            "制作客服Quick Reference Card（1页）",
+            "建立升级路径（L1客服→L2技术→L3研发）",
+            "每月客服质量复盘会议"
+          ], aiTools: "Claude写工单模板 | Claude自动翻译工单 | AI客服机器人辅助回复", outputs: "SLA文档 | 10个模板 | 升级路径" },
+          { title: "客户成功", priority: "P1", steps: [
+            "建立客户健康度评分模型（使用频率/工单数/反馈）",
+            "每季度进行一次客户成功Review Call",
+            "制作客户使用报告（月度/季度自动发送）",
+            "建立客户反馈收集机制（NPS调研）",
+            "识别增购信号（分店扩张/新模块需求/API需求）"
+          ], aiTools: "Claude写Review Call脚本 | Claude生成客户使用报告 | AI分析NPS数据", outputs: "健康度评分 | Review脚本 | NPS机制" },
+          { title: "增购与续约", priority: "P1", steps: [
+            "制作增购产品清单（加分店/加模块/加API/加服务）",
+            "制作续约提醒流程（提前90/60/30天）",
+            "准备续约谈判话术和优惠策略",
+            "建立客户推荐奖励计划（介绍新客户奖励）",
+            "每年举办1-2次客户线上交流会"
+          ], aiTools: "Claude写增购话术 | Claude写续约邮件 | Canva设计推荐奖励海报", outputs: "增购清单 | 续约流程 | 推荐计划" }
+        ],
+        checklists: [
+          "SLA分级和响应时间明确",
+          "10个工单模板完成",
+          "升级路径文档完成",
+          "客户健康度评分模型建立",
+          "Review Call脚本完成",
+          "续约提醒流程建立"
+        ]
+      }
+    ];
+
+    const aiToolsSummary = [
+      { name: "Claude/GPT-4", use: "内容创作、文案撰写、话术模拟、邮件生成、报告撰写", stage: "全链路" },
+      { name: "Perplexity", use: "行业研究、竞品分析、数据收集、展会信息", stage: "品牌建设/获客" },
+      { name: "DeepL", use: "专业翻译、合同术语、技术文档", stage: "签约/交付" },
+      { name: "Gamma.app", use: "PPT制作、白皮书设计、提案排版", stage: "销售转化" },
+      { name: "Canva", use: "One-Pager、定价表、海报、品牌视觉", stage: "品牌建设/销售" },
+      { name: "Loom", use: "产品演示录制、培训视频、异步沟通", stage: "销售转化/交付" },
+      { name: "Apollo.io", use: "找决策者邮箱、批量联系、CRM轻量管理", stage: "获客" },
+      { name: "Hunter.io", use: "验证邮箱、查找决策者联系方式", stage: "获客" },
+      { name: "飞书妙记/通义听悟", use: "会议录音转文字、自动总结、提取待办", stage: "销售转化/交付" },
+      { name: "Notion AI", use: "知识库管理、内容日历、项目管理", stage: "全链路" },
+      { name: "剪映/CapCut", use: "视频剪辑、自动字幕、演示视频制作", stage: "品牌建设/销售" }
+    ];
+
+    // ============ 组件 ============
+
+    function Sidebar({ activeTab, setActiveTab }) {
+      return (
+        <div className="w-72 bg-slate-900 text-white h-screen fixed left-0 top-0 flex flex-col">
+          <div className="p-6 border-b border-slate-700">
+            <h1 className="text-lg font-bold tracking-tight">🎬 海外作战手册</h1>
+            <p className="text-xs text-slate-400 mt-1">Leads to Cash 完整闭环</p>
+          </div>
+          <nav className="flex-1 overflow-y-auto py-4">
+            {modules.map((mod, i) => (
+              <button key={mod.id} onClick={() => setActiveTab(mod.id)}
+                className={`w-full text-left px-5 py-3 flex items-center gap-3 transition-colors ${activeTab === mod.id ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}`}>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm ${activeTab === mod.id ? "bg-white/20" : "bg-slate-800"}`}>
+                  <i className={`fas ${mod.icon}`}></i>
+                </div>
+                <div>
+                  <div className="text-sm font-medium">{mod.title}</div>
+                  <div className="text-xs text-slate-400">{mod.subtitle}</div>
+                </div>
+              </button>
+            ))}
+            <div className="px-5 py-4">
+              <div className="h-px bg-slate-700 mb-4"></div>
+              <button onClick={() => setActiveTab("ai-tools")}
+                className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-3 transition-colors ${activeTab === "ai-tools" ? "bg-purple-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"}`}>
+                <i className="fas fa-wand-magic-sparkles w-5 text-center"></i>
+                <span className="text-sm font-medium">AI 工具箱</span>
+              </button>
+            </div>
+          </nav>
+          <div className="p-4 border-t border-slate-700">
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-xs text-amber-300">
+              <i className="fas fa-lightbulb mr-1"></i>
+              数据仅保存在当前页面，刷新后重置
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ActionCard({ action, moduleId, actionIndex }) {
+      const [checked, setChecked] = useState({});
+      const [expanded, setExpanded] = useState(false);
+      const toggle = (i) => setChecked(prev => ({ ...prev, [`${moduleId}-${actionIndex}-${i}`]: !prev[`${moduleId}-${actionIndex}-${i}`] }));
+      const completed = Object.values(checked).filter(Boolean).length;
+
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden module-card">
+          <button onClick={() => setExpanded(!expanded)}
+            className="w-full text-left px-6 py-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+            <div className="flex items-center gap-3">
+              <span className={`text-xs px-2 py-0.5 rounded font-bold ${action.priority === "P0" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{action.priority}</span>
+              <h3 className="font-bold text-slate-800">{action.title}</h3>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-400">{completed}/{action.steps.length}</span>
+              <i className={`fas fa-chevron-${expanded ? "up" : "down"} text-slate-400`}></i>
+            </div>
+          </button>
+          {expanded && (
+            <div className="px-6 pb-5">
+              <div className="space-y-2 mb-4">
+                {action.steps.map((step, i) => (
+                  <label key={i} className="flex items-start gap-2 cursor-pointer hover:bg-slate-50 rounded p-1.5 transition-colors">
+                    <input type="checkbox" checked={checked[`${moduleId}-${actionIndex}-${i}`] || false} onChange={() => toggle(i)}
+                      className="mt-1 w-4 h-4 text-blue-600 rounded check-animation shrink-0" />
+                    <span className={`text-sm text-slate-700 ${checked[`${moduleId}-${actionIndex}-${i}`] ? "line-through opacity-50" : ""}`}>{step}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="bg-gradient-to-r from-violet-50 to-purple-50 border border-violet-200 rounded-lg p-3 mb-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <i className="fas fa-wand-magic-sparkles text-violet-600 text-xs"></i>
+                  <span className="text-xs font-bold text-violet-700">AI 工具</span>
+                </div>
+                <p className="text-sm text-violet-800">{action.aiTools}</p>
+              </div>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <i className="fas fa-box-open text-blue-600 text-xs"></i>
+                  <span className="text-xs font-bold text-blue-700">产出物</span>
+                </div>
+                <p className="text-sm text-blue-800">{action.outputs}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function ModulePage({ module }) {
+      const [checklists, setChecklists] = useState({});
+      const toggleCheck = (i) => setChecklists(prev => ({ ...prev, [`${module.id}-${i}`]: !prev[`${module.id}-${i}`] }));
+      const completed = Object.values(checklists).filter(Boolean).length;
+      const total = module.checklists.length;
+
+      return (
+        <div className="fade-in max-w-4xl">
+          <div className="mb-8">
+            <div className="flex items-center gap-3 mb-2">
+              <div className={`w-10 h-10 rounded-xl bg-${module.color}-100 flex items-center justify-center`}>
+                <i className={`fas ${module.icon} text-${module.color}-600`}></i>
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-slate-800">{module.title}</h2>
+                <p className="text-sm text-slate-500">{module.subtitle}</p>
+              </div>
+            </div>
+            <p className="text-slate-600 mt-3 leading-relaxed">{module.description}</p>
+            <div className="flex gap-3 mt-4">
+              {module.objectives.map((obj, i) => (
+                <span key={i} className="bg-slate-100 text-slate-700 text-xs px-3 py-1.5 rounded-full font-medium">
+                  <i className="fas fa-bullseye mr-1 text-slate-400"></i>{obj}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mb-6 flex items-center justify-between">
+            <h3 className="text-lg font-bold text-slate-800">执行动作</h3>
+            <div className="bg-white px-3 py-1.5 rounded-lg border text-sm">
+              <span className="text-slate-500">检查点 </span>
+              <span className="font-bold text-blue-600">{completed}/{total}</span>
+            </div>
+          </div>
+
+          <div className="space-y-4 mb-8">
+            {module.actions.map((action, i) => (
+              <ActionCard key={i} action={action} moduleId={module.id} actionIndex={i} />
+            ))}
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-lg font-bold text-slate-800 mb-4">模块检查清单</h3>
+            <div className="space-y-2">
+              {module.checklists.map((item, i) => (
+                <label key={i} className="flex items-center gap-2 cursor-pointer hover:bg-slate-50 rounded p-2 transition-colors">
+                  <input type="checkbox" checked={checklists[`${module.id}-${i}`] || false} onChange={() => toggleCheck(i)}
+                    className="w-4 h-4 text-blue-600 rounded check-animation" />
+                  <span className={`text-sm text-slate-700 ${checklists[`${module.id}-${i}`] ? "line-through opacity-50" : ""}`}>{item}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AIToolsPage() {
+      const [selectedStage, setSelectedStage] = useState("全部");
+      const stages = ["全部", "品牌建设", "获客", "销售转化", "签约", "交付", "客服"];
+      const filtered = selectedStage === "全部" ? aiToolsSummary : aiToolsSummary.filter(t => t.stage.includes(selectedStage) || t.stage === "全链路");
+
+      return (
+        <div className="fade-in max-w-4xl">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-800 mb-2">AI 工具箱</h2>
+            <p className="text-slate-600">在每个环节善用AI，把1个人的效率变成3个人</p>
+          </div>
+
+          <div className="flex gap-2 mb-6 flex-wrap">
+            {stages.map(s => (
+              <button key={s} onClick={() => setSelectedStage(s)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium ${selectedStage === s ? "bg-purple-600 text-white" : "bg-white text-slate-600 border"}`}>
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            {filtered.map((tool, i) => (
+              <div key={i} className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 ai-tool-card">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white">
+                    <i className="fas fa-robot text-sm"></i>
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800">{tool.name}</h3>
+                    <span className="text-xs text-slate-400">{tool.stage}</span>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-600">{tool.use}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-lg font-bold text-slate-800 mb-4">AI 使用原则</h3>
+            <div className="space-y-3 text-sm text-slate-600">
+              <div className="flex gap-3">
+                <span className="bg-blue-100 text-blue-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                <p><strong>提示词要具体</strong>：不要只说"写一封邮件"，要说"写一封给新加坡影院GM的Cold Email，角度是新店开业，提到我们帮助香港客户3周上线，不超过120词"</p>
+              </div>
+              <div className="flex gap-3">
+                <span className="bg-blue-100 text-blue-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                <p><strong>人工校对不可少</strong>：AI生成后必须人工检查，特别是涉及客户名字、公司数据、法律条款的内容</p>
+              </div>
+              <div className="flex gap-3">
+                <span className="bg-blue-100 text-blue-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                <p><strong>建立提示词库</strong>：把常用的提示词保存下来，每次复用微调，不用每次都重新写</p>
+              </div>
+              <div className="flex gap-3">
+                <span className="bg-blue-100 text-blue-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                <p><strong>迭代优化</strong>：第一次生成的内容很少完美，多轮对话 refinement，直到满意</p>
+              </div>
+              <div className="flex gap-3">
+                <span className="bg-blue-100 text-blue-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">5</span>
+                <p><strong>敏感信息脱敏</strong>：不要把客户真实数据、合同条款、财务数据直接发给AI，用化名或示例数据</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [activeTab, setActiveTab] = useState("brand");
+      const activeModule = modules.find(m => m.id === activeTab);
+
+      return (
+        <div className="flex">
+          <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <main className="ml-72 flex-1 min-h-screen p-8">
+            {activeModule && <ModulePage module={activeModule} />}
+            {activeTab === "ai-tools" && <AIToolsPage />}
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
